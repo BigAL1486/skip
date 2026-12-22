@@ -54,7 +54,7 @@
   <svg id="ov" aria-hidden="true" fill="none" stroke="#fff6e8" stroke-linecap="round">
     <g id="oR"></g><line id="oL" stroke-width="2" stroke-dasharray="1 9"/><circle id="oF" stroke-width="2.5"/><circle id="oD" r="4" fill="#fff6e8" stroke="none"/>
     <path id="aimT" stroke-width="2" opacity="0"/><path id="aimP" stroke-width="3.8" opacity="0"/>
-    <path id="tilB" stroke-width="17" stroke="#1c1410" opacity="0"/><path id="tilT" stroke-width="2" opacity="0"/><path id="tilG" stroke-width="9" stroke="#ffc861" stroke-linecap="butt" opacity="0"/><path id="tilK" stroke-width="4.5" opacity="0"/>
+    <path id="tilB" stroke-width="17" stroke="#1c1410" opacity="0"/><path id="tilT" stroke-width="2" opacity="0"/><path id="tilG" stroke-width="9" stroke="#f2ae3d" stroke-linecap="butt" opacity="0"/><path id="tilC" stroke-width="9" stroke="#fff0bd" stroke-linecap="butt" opacity="0"/><path id="tilD" stroke-width="10" stroke="#1c1410" opacity="0"/><path id="tilK" stroke-width="4.5" opacity="0"/>
     <text id="tilA" fill="#fff6e8" stroke="none" text-anchor="middle" font-size="18" font-weight="600"></text>
     <text id="aimA" fill="#fff6e8" stroke="none" text-anchor="middle" font-size="18" font-weight="600"></text>
   </svg>
@@ -784,7 +784,7 @@ void main(){vec4 M=textureLod(uT,vUv,0.);float n=textureLod(uT,vUv+uPx*vec2(0,1)
    depends on how close the tilt is to the angle this stone wants (near 20°, after Clanet 2004). Spin is the gyroscope: as it
    bleeds off, the stone wobbles away from that angle, and the lake wins. */
 /*PHYS*/
-const GRAV=9.81,HOP=.115,VMIN=.68,WID=.078;
+const GRAV=9.81,HOP=.115,VMIN=.68,WID=.088;
 class Flight{
   constructor(o){Object.assign(this,{m:.17,R:.066,th:.017,wind:0,rnd:Math.random,best:.35},o);const v=5+o.power*13;this.v0=v;
     this.u=v*Math.cos(o.launch??-.02);this.w=v*Math.sin(o.launch??-.02);this.s=0;this.y=o.y;this.lat=0;this.vl=0;this.wob=.02+(1-Math.min(1,o.spin/11))*.05;this.ph=this.rnd()*6.28;
@@ -938,7 +938,7 @@ async function boot(){
 let rocks=[],crownN=0,crownVao;const WV=[];
 const ROCKU=(()=>{const a=new Float32Array(40);BOULD.forEach((b,i)=>{const h=land(b[0],b[1])+b[2]+b[3]*b[4][1]*.42,top=b[3]*b[4][1],q=Math.sqrt(Math.max(0,1-(h/top)**2));a.set([b[0],b[1],b[3]*(b[4][0]+b[4][2])*.5*.88*q,b[3]],i*4);});return a;})();
 
-function resize(force){
+function resize(force){SENS=(innerWidth<innerHeight?85:65)*DEG;
   const dpr=Math.min(window.devicePixelRatio||1,3),W=innerWidth,H=innerHeight,cap=LOW?1.3e6:8.4e6;let s=dpr*g.scale;s=Math.min(s,Math.sqrt(cap/(W*H)));const w=Math.max(2,Math.round(W*s)),h=Math.max(2,Math.round(H*s));
   if(!force&&FB.hdr&&FB.hdr.w===w&&FB.hdr.h===h)return;cv.width=w;cv.height=h;
   for(const k of['scene','refl','hdr','ldr'])FB[k]&&FB[k].free();FB.bl&&FB.bl.forEach(f=>f.free());
@@ -950,16 +950,15 @@ addEventListener('resize',()=>{if(SKIP.ready)resize();});
 
 function newStone(){const s=1+Math.floor(R()*1e5);stone.mesh&&stone.mesh.free();stone.R=.060+.012*R();stone.th=.0145+.0065*R();stone.seed=(s%997)*.137;stone.mesh=slateMesh(s,stone.R*1.24,stone.th*1.15);stone.m=2650*Math.PI*stone.R*stone.R*stone.th*.62;stone.ang=R()*TAU;
   /* a thin stone wants to go in flatter, a fat one steeper; it always starts in the hand at the wrong angle, either way */
-  stone.best=lerp(14,27,clamp((stone.th/stone.R-.20)/.15,0,1))*DEG;const off=(9+5*R())*DEG;stone.tilt0=stone.best+(stone.best-off<5*DEG||R()<.5&&stone.best+off<40*DEG?off:-off);stone.line=lerp(-.06,.22,R());restStone();}
-const bestTilt=q=>stone.best+lerp(2.5,-2,q)*DEG;/* a harder throw wants it a little flatter */
+  stone.best=lerp(14,27,clamp((stone.th/stone.R-.20)/.15,0,1))*DEG;const off=(7+4*R())*DEG;stone.tilt0=stone.best+(stone.best-off<5*DEG||R()<.5&&stone.best+off<40*DEG?off:-off);stone.line=lerp(-.06,.22,R());restStone();}
 function restStone(){stone.vis=true;stone.p=[REST[0],land(REST[0],REST[2])+REST[1],REST[2]];stone.n=norm([.09,1,-.17]);stone.f=[0,0,1];}
 const norm=a=>{const l=Math.hypot(...a)||1;return a.map(x=>x/l);},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],mix3=(a,b,t)=>a.map((x,i)=>lerp(x,b[i],t));
 function modelM(p,n,ang,s=1){let x=norm(cross(n,[Math.sin(ang),.0001,Math.cos(ang)])),z=cross(x,n);return new Float32Array([x[0]*s,x[1]*s,x[2]*s,0,n[0]*s,n[1]*s,n[2]*s,0,z[0]*s,z[1]*s,z[2]*s,0,p[0],p[1],p[2],1]);}
 
 /* ───────────────────────── Input: one drag ─────────────────────────
    Pull back, then either let go (pull depth is power) or flick forward (hand speed is power).
-   Sideways tilts the stone. It rocks in the hand, more the harder you pull and the longer you wait. Curve in a flick makes it curl. */
-const SENS=110*DEG, GOOD=1.8*DEG;
+   Sideways tilts the stone, and it follows the hand smoothly. It sways a little, slowly enough to steer against, more the harder you pull. Curve in a flick makes it curl. */
+let SENS=65*DEG;const GOOD=2.4*DEG, BULL=1*DEG;/* SENS: tilt for a sideways move of one screen height; a narrow phone gets more, so the whole range is within a thumb's reach */
 const pt=e=>[e.clientX/innerHeight,e.clientY/innerHeight,performance.now()];
 let held=null;/* a finger already down when the camera gets home takes the next stone straight away */
 cv.addEventListener('pointerdown',e=>{if(e.button)return;wake();held=pt(e);if(g.state==='sink'||g.state==='return'){if(g.state==='return'&&g.stateT>g.ret.T*.55)ready();else{g.hurry=1;try{cv.setPointerCapture(e.pointerId);}catch{}return;}}if(g.state!=='idle'||drag)return;try{cv.setPointerCapture(e.pointerId);}catch{}startDrag(pt(e));});
@@ -970,19 +969,19 @@ addEventListener('keydown',e=>{if(e.repeat||e.metaKey||e.ctrlKey||e.altKey)retur
 function wake(){try{if(!SND.ctx)audioInit();if(SND.ctx.state==='suspended')SND.ctx.resume();}catch(e){console.warn('audio unavailable',e);}}
 document.addEventListener('visibilitychange',()=>{if(SND.ctx)document.hidden?SND.ctx.suspend():SND.ctx.resume();last=0;});
 /* a full pull is a comfortable sweep, or whatever room there is below the finger when the stone itself is grabbed */
-function startDrag(p){drag={o:p,c:p,h:[p],pull:0,max:0,k:0,aim:stone.line,hand:stone.tilt0,tilt:stone.tilt0,best:bestTilt(0),deep:stone.tilt0,held:0,ph:[R()*TAU,R()*TAU],room:clamp((1-p[1])*.86,.075,.26)};g.state='aim';g.stateT=0;tip('');document.body.classList.add('drag');sndPick();}
+function startDrag(p){drag={o:p,c:p,h:[p],pull:0,max:0,k:0,aim:stone.line,to:stone.tilt0,hand:stone.tilt0,tilt:stone.tilt0,best:stone.best,deep:stone.tilt0,held:0,ph:[R()*TAU,R()*TAU],room:clamp((1-p[1])*.86,.075,.26)};g.state='aim';g.stateT=0;tip('');document.body.classList.add('drag');sndPick();}
 function moveDrag(p){drag.c=p;drag.h.push(p);while(drag.h.length>2&&p[2]-drag.h[0][2]>140)drag.h.shift();const dy=p[1]-drag.o[1],dx=p[0]-drag.o[0];drag.pull=clamp(dy/drag.room,0,1);drag.max=Math.max(drag.max,drag.pull);
-  drag.hand=clamp(stone.tilt0+dx*SENS,3*DEG,43*DEG);rock(0);}
-function rock(rd){const d=drag;d.held+=rd;const A=lerp(.5,7,Math.pow(d.pull,1.7))*sst(0,.12,d.pull)*(1+.6*sst(2.5,7,d.held))*DEG,t=d.held*TAU*.62;
-  d.rock=A*(.70*Math.sin(t+d.ph[0])+.30*Math.sin(t*1.73+d.ph[1]));d.tilt=clamp(d.hand+d.rock,3*DEG,44*DEG);if(d.pull>=d.max-.03)d.deep=d.tilt;d.best=bestTilt(d.pull);}
+  drag.to=clamp(stone.tilt0+dx*SENS,5*DEG,38*DEG);rock(0);}
+function rock(rd){const d=drag;d.held+=rd;d.hand=ease(d.hand,d.to,13,rd);const A=lerp(.2,1.9,d.pull*d.pull)*sst(0,.12,d.pull)*DEG,t=d.held*TAU*.30;
+  d.rock=A*(.80*Math.sin(t+d.ph[0])+.20*Math.sin(t*1.6+d.ph[1]));d.tilt=clamp(d.hand+d.rock,3*DEG,44*DEG);if(d.pull>=d.max-.03)d.deep=d.tilt;d.best=stone.best;}
 const pullPower=q=>lerp(.20,1,Math.pow(q,1.15));
 function flick(){const h=drag.h,b=h[h.length-1],a=h.find(q=>b[2]-q[2]<95)||h[0],dt=Math.max(b[2]-a[2],8)/1000,vx=(b[0]-a[0])/dt,vy=-(b[1]-a[1])/dt;const m=h[h.length>>1],cr=(m[0]-a[0])*(b[1]-a[1])-(m[1]-a[1])*(b[0]-a[0]);return{vx,vy,v:Math.hypot(vx,vy),curve:clamp(cr*90/Math.max(.02,Math.hypot(b[0]-a[0],b[1]-a[1])),-1,1)};}
 /* Every natural gesture throws: pull and let go, pull and flick forward, or just swipe at the lake. */
 function endDrag(){const f=flick(),d=drag,up=d.o[1]-d.c[1],q=d.max;document.body.classList.remove('drag');let o=null;const aimF=clamp(Math.atan2(f.vx,f.vy)*.62,-.42,.42);
   /* a flick swings the hand sideways and forward, so it keeps the tilt the stone had as the hand set off */
-  if(f.vy>.45&&performance.now()-d.c[2]<120)o={power:Math.max(lerp(.40,1,clamp((f.vy-.45)/1.75,0,1)),pullPower(q)*(q>.15?1:0)),aim:clamp(d.aim*.6+aimF*.5,-.42,.42),tilt:d.deep,best:bestTilt(q),curve:f.curve};
+  if(f.vy>.45&&performance.now()-d.c[2]<120)o={power:Math.max(lerp(.40,1,clamp((f.vy-.45)/1.75,0,1)),pullPower(q)*(q>.15?1:0)),aim:clamp(d.aim*.6+aimF*.5,-.42,.42),tilt:d.deep,best:stone.best,curve:f.curve};
   else if(d.pull>.09)o={power:pullPower(d.pull),aim:d.aim,tilt:d.tilt,best:d.best,curve:0};
-  else if(up>.07)o={power:clamp(.36+up*1.1,.36,.8),aim:clamp(Math.atan2(d.c[0]-d.o[0],up)*.62,-.42,.42),tilt:stone.tilt0,best:bestTilt(0),curve:0};
+  else if(up>.07)o={power:clamp(.36+up*1.1,.36,.8),aim:clamp(Math.atan2(d.c[0]-d.o[0],up)*.62,-.42,.42),tilt:stone.tilt0,best:stone.best,curve:0};
   drag=null;if(!o){g.state='idle';g.idleT=Math.max(g.idleT||0,60);g.back=1;return;}throwStone(o);}
 function cancelDrag(){drag=null;document.body.classList.remove('drag');g.state='idle';g.idleT=0;g.back=1;}
 function throwStone(o){o={best:stone.best,...o};g.off=(o.tilt-o.best)/DEG;
@@ -1027,7 +1026,7 @@ function splash(x,z,e,u,sink){
 }
 function record(){g.throws++;g.tipped=0;try{localStorage.setItem('skip.throws2',g.throws);}catch{}const b=g.best,n=g.skips,ft=Math.round(g.ft),up=n>b.n||(n===b.n&&ft>b.ft&&n>0);g.newBest=up&&b.n>0;if(up){g.best={n,ft};try{localStorage.setItem('skip.best2',JSON.stringify(g.best));}catch{}}showBest();}
 function showBest(){const b=g.best;$('best').innerHTML=b.n?`Best <b>${b.n}</b> skip${b.n===1?'':'s'}, <b>${b.ft}</b> ft${g.newBest?'<span id="rec">New record</span>':''}`:'';if(g.newBest)requestAnimationFrame(()=>{const r=$('rec');if(r)r.style.opacity=1;});}
-const verdict=o=>{const n=Math.round(Math.abs(o));return Math.abs(o)<=GOOD/DEG?'Perfect angle':n+'° too '+(o>0?'steep':'flat');};
+const verdict=o=>{const n=Math.round(Math.abs(o));return Math.abs(o)<=BULL/DEG?'Perfect angle':Math.abs(o)<=GOOD/DEG?'Good angle':n+'° too '+(o>0?'steep':'flat');};
 function hud(pop){$('n').textContent=g.skips;$('d').textContent=Math.round(g.ft)+' ft';if(pop&&$('n').animate)$('n').animate([{transform:`scale(${g.skips>=10?1.22:1.12})`},{transform:'scale(1)'}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)'});}
 
 /* ───────────────────────── Update ───────────────────────── */
@@ -1047,9 +1046,9 @@ function update(rd){
   /* stone */
   const swayT=g.real;
   if(g.state==='idle'){g.idleT+=rd;if(g.back){const q=[REST[0],land(REST[0],REST[2])+REST[1],REST[2]];stone.p=stone.p.map((x,i)=>ease(x,q[i],9,rd));stone.n=norm(mix3(stone.n,norm([.09,1,-.17]),1-Math.exp(-9*rd)));if(Math.hypot(stone.p[0]-q[0],stone.p[1]-q[1],stone.p[2]-q[2])<.002)g.back=0;}if(g.idleT>(g.throws?9:.8))tip('Pull back, slide to the gold, let go');
-    if(!g.back){const T=OV.on?OV.t%TEACH:0,k=sst(.45,1.2,T)*(1-sst(2.8,3.4,T)),tt=lerp(stone.tilt0,bestTilt(.62),sst(1.35,2.25,T))*1.25,q=[lerp(REST[0],.10,k),land(REST[0],REST[2])+REST[1]+.115*k,REST[2]-.16*k];stone.p=stone.p.map((x,i)=>ease(x,q[i],14,rd));stone.n=norm(mix3(stone.n,norm([lerp(.09,0,k),1,lerp(-.17,-Math.tan(tt),k)]),1-Math.exp(-12*rd)));}}
+    if(!g.back){const T=OV.on?OV.t%TEACH:0,k=sst(.45,1.2,T)*(1-sst(2.8,3.4,T)),tt=lerp(stone.tilt0,stone.best,sst(1.35,2.25,T))*1.25,q=[lerp(REST[0],.10,k),land(REST[0],REST[2])+REST[1]+.115*k,REST[2]-.16*k];stone.p=stone.p.map((x,i)=>ease(x,q[i],14,rd));stone.n=norm(mix3(stone.n,norm([lerp(.09,0,k),1,lerp(-.17,-Math.tan(tt),k)]),1-Math.exp(-12*rd)));}}
   if(g.state==='aim'&&drag){const d=drag;rock(rd);d.k=ease(d.k,1,11,rd);const px=0,dz=.86-.20*d.pull,off=[.05+px,-(.44+.09*d.pull)*cam.tan[1]*dz,dz],q=[0,1,2].map(i=>cam.e[i]+cam.R[i]*off[0]+cam.U[i]*off[1]+cam.F[i]*off[2]);
-    stone.p=stone.p.map((x,i)=>ease(x,q[i],16*d.k+3,rd));const T=d.tilt*1.25,n=norm([d.rock*.9,Math.cos(T),-Math.sin(T)]);stone.n=norm(mix3(stone.n,n,1-Math.exp(-16*rd)));stone.ang=ease(stone.ang,d.a0??(d.a0=stone.ang)-d.pull*1.3,10,rd);}
+    stone.p=stone.p.map((x,i)=>ease(x,q[i],16*d.k+3,rd));const T=d.tilt*1.25,n=norm([d.rock*1.5,Math.cos(T),-Math.sin(T)]);stone.n=norm(mix3(stone.n,n,1-Math.exp(-16*rd)));stone.ang=ease(stone.ang,d.a0??(d.a0=stone.ang)-d.pull*1.3,10,rd);}
   if(g.state==='whip'){whip.t+=rd;const k=clamp(whip.t/whip.T,0,1),e=k*k,b=[Math.sin(k*3.14)*.14,-.05*Math.sin(k*3.14),0];stone.p=[0,1,2].map(i=>lerp(whip.from[i],rel[i],e)+b[i]);const T=whip.o.tilt;stone.n=norm(mix3(whip.n,[-dir[0]*Math.sin(T),Math.cos(T),-dir[1]*Math.sin(T)],k));stone.ang+=rd*whip.o.spin*3*k;if(k>=1)launch();}
   if(g.state==='fly'){fl.step(dt,onFlight);if(g.state==='fly'){const[x,z]=at(fl.s,fl.lat),T=fl.tiltNow,rl=fl.wob*Math.sin(fl.ph);stone.p=[x,Math.max(fl.y,-.03),z];stone.n=norm([-dir[0]*Math.sin(T)+dir[1]*rl,Math.cos(T),-dir[1]*Math.sin(T)-dir[0]*rl]);stone.ang=fl.ang;g.ft=fl.s*3.28084;$('d').textContent=Math.round(g.ft)+' ft';
       if(fl.contact)kicks.push({x,z,t:g.t,A:2.6+3.2*clamp(1-fl.u/7,0,1),r:.075});}}
@@ -1128,20 +1127,20 @@ function rings(L,aim,al,hot=()=>0,low=1e9){const d=[Math.sin(aim),Math.cos(aim)]
   put(e,{cx:x,cy:y,rx:Math.max(rx,3),ry:Math.max(ry,1),'stroke-width':clamp(f*.012,1.2,2.6),opacity:al*sst(low,low-14,y+ry)*Math.min(1,(.92-i*.11)*(1+q))});});return pts;}
 /* The gauge round the stone. Top: its tilt, flat on the left and steep on the right, gold where this stone wants to be. Bottom: power. */
 const arc=(x,y,R,a,b)=>`M${(x+R*Math.cos(a)).toFixed(1)} ${(y+R*Math.sin(a)).toFixed(1)}A${R.toFixed(1)} ${R.toFixed(1)} 0 0 ${b>a?1:0} ${(x+R*Math.cos(b)).toFixed(1)} ${(y+R*Math.sin(b)).toFixed(1)}`;
-const TA=t=>Math.PI*lerp(1.12,1.88,clamp((t/DEG-1)/44,0,1));
+const TA=t=>Math.PI*lerp(1.12,1.88,clamp((t/DEG-4)/35,0,1));
 function gauge(x,y,R,U,tilt,best,al,pow){const T=TA(tilt),o=(tilt-best)/DEG,ok=Math.abs(tilt-best)<=GOOD,ln=(a,p,q)=>`M${x+p*Math.cos(a)} ${y+p*Math.sin(a)}L${x+q*Math.cos(a)} ${y+q*Math.sin(a)}`;
-  {const d=arc(x,y,R,Math.PI*1.12,Math.PI*1.88);put($('tilB'),{d,opacity:.42*al});put($('tilT'),{d,opacity:.5*al});}put($('tilG'),{d:arc(x,y,R,TA(best-GOOD),TA(best+GOOD)),opacity:al,'stroke-width':ok?14:11});put($('tilK'),{d:ln(T,R-13*U,R+13*U),opacity:al});
-  const w=$('tilA');put(w,{x,y:y-R-24*U,opacity:al,fill:ok?'#ffd58a':'#fff6e8'});w.textContent=ok?'Good angle':o>0?'Too steep':'Too flat';
+  {const d=arc(x,y,R,Math.PI*1.12,Math.PI*1.88);put($('tilB'),{d,opacity:.42*al});put($('tilT'),{d,opacity:.5*al});}put($('tilG'),{d:arc(x,y,R,TA(best-GOOD),TA(best+GOOD)),opacity:al,'stroke-width':ok?14:11});put($('tilC'),{d:arc(x,y,R,TA(best-BULL),TA(best+BULL)),opacity:al,'stroke-width':ok?14:11});{const d=ln(T,R-14*U,R+14*U);put($('tilD'),{d,opacity:.85*al});put($('tilK'),{d,opacity:al});}
+  const w=$('tilA');put(w,{x,y:y-R-24*U,opacity:al,fill:ok?'#ffd58a':'#fff6e8'});w.textContent=Math.abs(tilt-best)<=BULL?'Perfect angle':ok?'Good angle':o>0?'Too steep':'Too flat';
   if(pow==null){put($('aimT'),{opacity:0});put($('aimP'),{opacity:0});put($('aimA'),{opacity:0});return;}
   const a0=Math.PI*.86,a1=Math.PI*.14;put($('aimT'),{d:arc(x,y,R,a0,a1),opacity:.32*al});put($('aimP'),{d:arc(x,y,R,a0,lerp(a0,a1,Math.max(.01,pow))),opacity:al,stroke:pow>.86?'#ffd58a':'#fff6e8'});}
-const OVS=['oL','oF','oD','aimP','aimA','aimT','tilB','tilT','tilG','tilK','tilA'],TEACH=5.4;
+const OVS=['oL','oF','oD','aimP','aimA','aimT','tilB','tilT','tilG','tilC','tilD','tilK','tilA'],TEACH=5.4;
 const ringR=(w,U)=>Math.min(innerWidth*.30,innerHeight*.5/cam.tan[1]/w*stone.R*1.24*1.10+8*U);
 function overlay(){const aim=g.state==='aim'&&drag,teach=g.state==='idle'&&tipT&&!g.back,W=innerWidth,H=innerHeight,U=Math.min(1.25,Math.max(.8,H/900)),none={opacity:0},dt=clamp(g.real-OV.r,0,.1);OV.r=g.real;
   if(!aim&&!teach){if(OV.on){OV.on=0;rings([],0,0);for(const k of OVS)put($(k),none);}OV.t=0;OV.a=0;return;}OV.on=1;
   if(aim){OV.t=0;OV.a=ease(OV.a,sst(.04,.16,drag.pull),14,dt);const q=drag.pull;for(const k of['oF','oL','oD'])put($(k),none);
     const[x,y,w]=proj(...stone.p),R=ringR(w,U);rings(hops(pullPower(q),drag.tilt,drag.best),drag.aim,OV.a,undefined,y-R-44*U);gauge(x,y,R,U,drag.tilt,drag.best,OV.a,q);const t=$('aimA');put(t,{x,y:Math.min(H-12,y+R+25*U),opacity:OV.a});const o=(drag.hand-drag.best)/DEG;t.textContent=g.throws>2?'Power '+Math.round(q*100)+'%':Math.abs(o)>2.5?'Slide '+(o>0?'left':'right'):'Let go in the gold';return;}
   /* rehearsal: press, pull, slide until the mark is in the gold, let go, watch it skip; then again */
-  OV.t+=dt;const T=OV.t%TEACH,q=.62,bs=bestTilt(q),e=sst(.45,1.2,T),sl=sst(1.35,2.25,T),L=hops(pullPower(q),bs,bs),[sx,sy,sw]=proj(...stone.p),R=Math.max(ringR(sw,U),68*U),far=(bs-stone.tilt0)/SENS*H;
+  OV.t+=dt;const T=OV.t%TEACH,q=.62,bs=stone.best,e=sst(.45,1.2,T),sl=sst(1.35,2.25,T),L=hops(pullPower(q),bs,bs),[sx,sy,sw]=proj(...stone.p),R=Math.max(ringR(sw,U),68*U),far=(bs-stone.tilt0)/SENS*H;
   const side=sx+R+W*.10+Math.abs(far)<W-24?1:-1,x0=clamp(sx+side*(R+Math.max(46*U,W*.05))+(far*side<0?-far:0),24+Math.max(0,-far),W-24-Math.max(0,far)),y0=H*.60,y1=Math.min(H*.80,sy-6*U),x=x0+far*sl,y=lerp(y0,y1,e),fin=sst(0,.3,T)*(1-sst(2.75,2.95,T)),out=1-sst(TEACH-.5,TEACH-.1,T);
   gauge(sx,sy,R,U,lerp(stone.tilt0,bs,sl),bs,e*(1-sst(2.8,3.05,T)),null);
   const seg=[-.6,...L],tot=L[L.length-1]||1,s=clamp((T-2.85)/1.75,0,1)*(tot+.6)-.6,hit=i=>T<2.85?0:Math.max(0,1-Math.abs(s-L[i]-.35)*1.1);
