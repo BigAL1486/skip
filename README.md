@@ -8,7 +8,7 @@ Skip a stone across a mountain lake at golden hour.
 
 Pull back for power, slide left or right to tilt the stone, and let go when the mark is in the gold.
 
-Every stone wants its own angle. Too flat and it digs in, too steep and it pops up and stalls. It also rocks in your hand, more the harder you pull, so a full-power throw is the hardest to get right. The rings on the water show where it will touch. You can flick forward instead of letting go, and a curved flick makes it curl. Your best throw is saved in your browser.
+Every stone wants its own angle. Too flat and it digs in, too steep and it pops up and stalls. The closer you are to the middle of the gold, the more skips you get. The stone sways a little in your hand, more the harder you pull. The rings on the water show where it will touch. You can flick forward instead of letting go, and a curved flick makes it curl. Your best throw is saved in your browser.
 
 | Key | |
 |---|---|
